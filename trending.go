@@ -1,0 +1,41 @@
+package tmdb
+
+// Trending type is a struct for trending JSON response.
+type Trending struct {
+	*TrendingResults
+	PaginatedResultsMeta
+}
+
+// GetTrending get the daily or weekly trending items.
+//
+// The daily trending list tracks items over the period of
+// a day while items have a 24 hour half life. The weekly
+// list tracks items over a 7 day period, with a 7 day
+// half life.
+//
+// # Valid Media Types
+//
+// all - Include all movies, TV shows and people in the
+// results as a global trending list.
+//
+// movie - Show the trending movies in the results.
+//
+// tv - Show the trending TV shows in the results.
+//
+// person - Show the trending people in the results.
+//
+// # Valid Time Windows
+//
+// day - View the trending list for the day.
+//
+// week - View the trending list for the week.
+//
+// https://developers.themoviedb.org/3/trending/get-trending
+func (c *Client) GetTrending(mediaType string, timeWindow string, urlOptions map[string]string) (*Trending, error) {
+	url := c.baseURL.JoinPath("trending", mediaType, timeWindow)
+	var trending Trending
+	if err := c.get(url, urlOptions, &trending); err != nil {
+		return nil, err
+	}
+	return &trending, nil
+}

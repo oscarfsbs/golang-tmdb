@@ -1,0 +1,254 @@
+package tmdb
+
+import (
+	"fmt"
+	"net/http"
+)
+
+// AccountDetails type is a struct for details JSON response.
+type AccountDetails struct {
+	Avatar struct {
+		Gravatar struct {
+			Hash string `json:"hash"`
+		} `json:"gravatar"`
+		TMDB struct {
+			AvatarPath string `json:"avatar_path"`
+		} `json:"tmdb"`
+	} `json:"avatar"`
+	ID           int    `json:"id"`
+	Iso639_1     string `json:"iso_639_1"`
+	Iso3166_1    string `json:"iso_3166_1"`
+	Name         string `json:"name"`
+	IncludeAdult bool   `json:"include_adult"`
+	Username     string `json:"username"`
+}
+
+// GetAccountDetails get your account details.
+//
+// https://developers.themoviedb.org/3/account/get-account-details
+func (c *Client) GetAccountDetails() (*AccountDetails, error) {
+	url := c.baseURL.JoinPath(accountPath)
+	var details AccountDetails
+	if err := c.get(url, map[string]string{"session_id": c.sessionID}, &details); err != nil {
+		return nil, err
+	}
+	return &details, nil
+}
+
+// AccountCreatedLists type is a struct for created lists JSON response.
+type AccountCreatedLists struct {
+	*AccountCreatedListsResults
+	PaginatedResultsMeta
+}
+
+// GetCreatedLists get all of the lists created by an account.
+// Will invlude private lists if you are the owner.
+//
+// https://developers.themoviedb.org/3/account/get-created-lists
+func (c *Client) GetCreatedLists(id int, urlOptions map[string]string) (*AccountCreatedLists, error) {
+	url := c.baseURL.JoinPath(accountPath, fmt.Sprintf("%d", id), "lists")
+	if urlOptions == nil {
+		urlOptions = map[string]string{}
+	}
+	urlOptions["session_id"] = c.sessionID
+	var createdLists AccountCreatedLists
+	if err := c.get(url, urlOptions, &createdLists); err != nil {
+		return nil, err
+	}
+	return &createdLists, nil
+}
+
+// AccountFavoriteMovies type is a struct for favorite movies JSON response.
+type AccountFavoriteMovies struct {
+	*AccountFavoriteMoviesResults
+	PaginatedResultsMeta
+}
+
+// GetFavoriteMovies get the list of your favorite movies.
+//
+// https://developers.themoviedb.org/3/account/get-favorite-movies
+func (c *Client) GetFavoriteMovies(id int, urlOptions map[string]string) (*AccountFavoriteMovies, error) {
+	url := c.baseURL.JoinPath(accountPath, fmt.Sprintf("%d", id), "favorite", "movies")
+	if urlOptions == nil {
+		urlOptions = map[string]string{}
+	}
+	urlOptions["session_id"] = c.sessionID
+	var favoriteMovies AccountFavoriteMovies
+	if err := c.get(url, urlOptions, &favoriteMovies); err != nil {
+		return nil, err
+	}
+	return &favoriteMovies, nil
+}
+
+// AccountFavoriteTVShows type is a struct for favorite tv shows JSON response.
+type AccountFavoriteTVShows struct {
+	*AccountFavoriteTVShowsResults
+	PaginatedResultsMeta
+}
+
+// GetFavoriteTVShows get the list of your favorite TV shows.
+//
+// https://developers.themoviedb.org/3/account/get-favorite-tv-shows
+func (c *Client) GetFavoriteTVShows(id int, urlOptions map[string]string) (*AccountFavoriteTVShows, error) {
+	url := c.baseURL.JoinPath(accountPath, fmt.Sprintf("%d", id), "favorite", "tv")
+	if urlOptions == nil {
+		urlOptions = map[string]string{}
+	}
+	urlOptions["session_id"] = c.sessionID
+	var favoriteTVShows AccountFavoriteTVShows
+	if err := c.get(url, urlOptions, &favoriteTVShows); err != nil {
+		return nil, err
+	}
+	return &favoriteTVShows, nil
+}
+
+// AccountFavorite type is a struct for movies or TV shows
+// favorite JSON request.
+type AccountFavorite struct {
+	MediaType string `json:"media_type"`
+	MediaID   int    `json:"media_id"`
+	Favorite  bool   `json:"favorite"`
+}
+
+// MarkAsFavorite this method allows you to mark a movie
+// or TV show as a favorite item.
+//
+// https://developers.themoviedb.org/3/account/mark-as-favorite
+func (c *Client) MarkAsFavorite(id int, title *AccountFavorite) (*Response, error) {
+	url := c.baseURL.JoinPath(accountPath, fmt.Sprintf("%d", id), "favorite")
+	urlOptions := map[string]string{}
+	urlOptions["session_id"] = c.sessionID
+	var markAsFavorite Response
+	if err := c.request(url, http.MethodPost, urlOptions, title, &markAsFavorite); err != nil {
+		return nil, err
+	}
+	return &markAsFavorite, nil
+}
+
+// AccountRatedMovies type is a struct for rated movies JSON response.
+type AccountRatedMovies struct {
+	*AccountFavoriteMovies
+}
+
+// GetRatedMovies get a list of all the movies you have rated.
+//
+// https://developers.themoviedb.org/3/account/get-rated-movies
+func (c *Client) GetRatedMovies(id int, urlOptions map[string]string) (*AccountRatedMovies, error) {
+	url := c.baseURL.JoinPath(accountPath, fmt.Sprintf("%d", id), "rated", "movies")
+	if urlOptions == nil {
+		urlOptions = map[string]string{}
+	}
+	urlOptions["session_id"] = c.sessionID
+	var ratedMovies AccountRatedMovies
+	if err := c.get(url, urlOptions, &ratedMovies); err != nil {
+		return nil, err
+	}
+	return &ratedMovies, nil
+}
+
+// AccountRatedTVShows type is a struct for rated TV shows JSON response.
+type AccountRatedTVShows struct {
+	*AccountFavoriteTVShows
+}
+
+// GetRatedTVShows get a list of all the TV shows you have rated.
+//
+// https://developers.themoviedb.org/3/account/get-rated-tv-shows
+func (c *Client) GetRatedTVShows(id int, urlOptions map[string]string) (*AccountRatedTVShows, error) {
+	url := c.baseURL.JoinPath(accountPath, fmt.Sprintf("%d", id), "rated", "tv")
+	if urlOptions == nil {
+		urlOptions = map[string]string{}
+	}
+	urlOptions["session_id"] = c.sessionID
+	var ratedTVShows AccountRatedTVShows
+	if err := c.get(url, urlOptions, &ratedTVShows); err != nil {
+		return nil, err
+	}
+	return &ratedTVShows, nil
+}
+
+// AccountRatedTVEpisodes type is a struct for rated TV episodes JSON response.
+type AccountRatedTVEpisodes struct {
+	*AccountRatedTVEpisodesResults
+	PaginatedResultsMeta
+}
+
+// GetRatedTVEpisodes get a list of all the TV episodes you have rated.
+//
+// https://developers.themoviedb.org/3/account/get-rated-tv-episodes
+func (c *Client) GetRatedTVEpisodes(id int, urlOptions map[string]string) (*AccountRatedTVEpisodes, error) {
+	url := c.baseURL.JoinPath(accountPath, fmt.Sprintf("%d", id), "rated", "tv", "episodes")
+	if urlOptions == nil {
+		urlOptions = map[string]string{}
+	}
+	urlOptions["session_id"] = c.sessionID
+	var ratedTVEpisodes AccountRatedTVEpisodes
+	if err := c.get(url, urlOptions, &ratedTVEpisodes); err != nil {
+		return nil, err
+	}
+	return &ratedTVEpisodes, nil
+}
+
+// AccountMovieWatchlist type is a struct for movie watchlist JSON response.
+type AccountMovieWatchlist struct {
+	*AccountFavoriteMovies
+}
+
+// GetMovieWatchlist get a list of all the movies you have added to your watchlist.
+//
+// https://developers.themoviedb.org/3/account/get-movie-watchlist
+func (c *Client) GetMovieWatchlist(id int, urlOptions map[string]string) (*AccountMovieWatchlist, error) {
+	url := c.baseURL.JoinPath(accountPath, fmt.Sprintf("%d", id), "watchlist", "movies")
+	if urlOptions == nil {
+		urlOptions = map[string]string{}
+	}
+	urlOptions["session_id"] = c.sessionID
+	var movieWatchlist AccountMovieWatchlist
+	if err := c.get(url, urlOptions, &movieWatchlist); err != nil {
+		return nil, err
+	}
+	return &movieWatchlist, nil
+}
+
+// AccountTVShowsWatchlist type is a struct for tv shows watchlist JSON response.
+type AccountTVShowsWatchlist struct {
+	*AccountFavoriteTVShows
+}
+
+// GetTVShowsWatchlist get a list of all the TV shows you have added to your watchlist.
+//
+// https://developers.themoviedb.org/3/account/get-tv-show-watchlist
+func (c *Client) GetTVShowsWatchlist(id int, urlOptions map[string]string) (*AccountTVShowsWatchlist, error) {
+	url := c.baseURL.JoinPath(accountPath, fmt.Sprintf("%d", id), "watchlist", "tv")
+	if urlOptions == nil {
+		urlOptions = map[string]string{}
+	}
+	urlOptions["session_id"] = c.sessionID
+	var tvShowsWatchlist AccountTVShowsWatchlist
+	if err := c.get(url, urlOptions, &tvShowsWatchlist); err != nil {
+		return nil, err
+	}
+	return &tvShowsWatchlist, nil
+}
+
+// AccountWatchlist type is a struct for movies or TV shows
+// watchlist JSON request.
+type AccountWatchlist struct {
+	MediaType string `json:"media_type"`
+	MediaID   int    `json:"media_id"`
+	Watchlist bool   `json:"watchlist"`
+}
+
+// AddToWatchlist add a movie or TV show to your watchlist.
+//
+// https://developers.themoviedb.org/3/account/add-to-watchlist
+func (c *Client) AddToWatchlist(id int, title *AccountWatchlist) (*Response, error) {
+	url := c.baseURL.JoinPath(accountPath, fmt.Sprintf("%d", id), "watchlist")
+	urlOptions := map[string]string{}
+	urlOptions["session_id"] = c.sessionID
+	var addToWatchlist Response
+	if err := c.request(url, http.MethodPost, urlOptions, title, &addToWatchlist); err != nil {
+		return nil, err
+	}
+	return &addToWatchlist, nil
+}
